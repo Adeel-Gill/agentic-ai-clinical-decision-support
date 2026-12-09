@@ -63,6 +63,7 @@ def build_llm_client(config: Settings | None = None) -> LLMClient:
             base_url=base_url,
             model=model,
             api_key=cfg.llm_api_key or None,
+            reasoning_effort=cfg.reasoning_effort,
         )
 
     raise ValueError(f"unknown llm_provider: {provider!r}")

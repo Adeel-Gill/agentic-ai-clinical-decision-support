@@ -29,14 +29,44 @@ class DiagnosisAgent(Agent[AgentInput, DiagnosisOutput]):
 
     name = "diagnosis"
 
+    SCHEMA = {
+        "type": "object",
+        "required": ["differential", "summary", "confidence"],
+        "properties": {
+            "differential": {"type": "array", "items": {
+                "type": "object",
+                "required": ["condition", "likelihood", "evidence"],
+                "properties": {
+                    "condition": {"type": "string"},
+                    "likelihood": {"type": "number", "minimum": 0, "maximum": 1},
+                    "evidence": {"type": "array", "items": {"type": "string"},
+                                  "description": "evidence tags like E1, E2 from the context"},
+                    "icd10": {"type": ["string", "null"]},
+                }}},
+            "summary": {"type": "string"},
+            "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+            "rationale": {"type": "string"},
+        },
+    }
+
     def __init__(self, llm, rag: RagPipeline | None = None) -> None:  # type: ignore[no-untyped-def]
         super().__init__(llm)
-        self.rag = rag or RagPipeline()
+        self.rag = rag  # external-corpus retrieval slots in here when built
 
     def run(self, inp: AgentInput) -> DiagnosisOutput:
-        """Produce a ranked differential.
-
-        TODO: build a query from the context, retrieve guideline evidence via
-        ``self.rag.query``, then prompt the LLM for a structured differential.
-        """
-        raise NotImplementedError
+        """Ranked differential grounded ONLY in the supplied evidence tags."""
+        from acdss.llm.base import LLMMessage
+        prompt = (inp.context.to_prompt_block()
+                  + "\n\nTask: rank up to 5 candidate diagnoses for this patient. "
+                    "For each, cite the evidence tags ([E1]...) that support it; "
+                    "use only the evidence shown. "
+                  + (inp.request or ""))
+        out = self.llm.complete_json([LLMMessage(role="user", content=prompt)],
+                                     schema=self.SCHEMA, system=self._system_prompt())
+        items = [DifferentialItem(**d) for d in out.get("differential", [])
+                 if isinstance(d, dict) and "condition" in d][:5]
+        return DiagnosisOutput(
+            differential=items,
+            summary=str(out.get("summary", ""))[:500],
+            confidence=float(out.get("confidence", 0.0) or 0.0),
+            rationale=str(out.get("rationale", ""))[:500])

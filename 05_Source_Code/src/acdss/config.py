@@ -38,6 +38,10 @@ class Settings(BaseSettings):
         description="API root for OpenAI-compatible providers; blank uses the provider preset.",
     )
     model_name: str = "claude-sonnet-5"
+    reasoning_effort: str = Field(
+        default="",
+        description="Reasoning-model effort (minimal/low/medium/high); blank uses the provider default. Cost knob.",
+    )
     llm_max_tokens: int = 4096
     llm_thinking: Literal["on", "off"] = "on"
 

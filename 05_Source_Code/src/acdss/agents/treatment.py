@@ -1,7 +1,8 @@
 """Treatment-recommendation agent — guideline-concordant options.
 
-Checks candidate interventions for drug interactions via the MCP tool before
-recommending. Outputs are suggestions for clinician review only.
+Outputs are suggestions for clinician review only. Interaction screening
+against a live drug-interaction tool is a documented open seam: until the MCP
+tool exists, cautions come from the model and are labeled as such.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from acdss.agents.base import Agent, AgentInput, AgentOutput
+from acdss.llm.base import LLMMessage
 
 
 class TreatmentOption(BaseModel):
@@ -28,15 +30,40 @@ class TreatmentOutput(AgentOutput):
 
 
 class TreatmentRecommendationAgent(Agent[AgentInput, TreatmentOutput]):
-    """Recommends guideline-concordant options and screens interactions."""
+    """Recommends guideline-concordant options for clinician review."""
 
     name = "treatment"
 
-    def run(self, inp: AgentInput) -> TreatmentOutput:
-        """Produce ranked, interaction-screened treatment options.
+    SCHEMA = {
+        "type": "object",
+        "required": ["options", "summary", "confidence"],
+        "properties": {
+            "options": {"type": "array", "items": {
+                "type": "object",
+                "required": ["intervention", "guideline_basis"],
+                "properties": {
+                    "intervention": {"type": "string"},
+                    "guideline_basis": {"type": "string"},
+                    "cautions": {"type": "array", "items": {"type": "string"}},
+                }}},
+            "summary": {"type": "string"},
+            "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+            "rationale": {"type": "string"},
+        },
+    }
 
-        TODO: retrieve guideline evidence, propose options, then call the MCP
-        ``drug_interactions`` tool against the patient's medication list and
-        annotate warnings.
-        """
-        raise NotImplementedError
+    def run(self, inp: AgentInput) -> TreatmentOutput:
+        prompt = (inp.context.to_prompt_block()
+                  + "\n\nTask: propose up to 4 next clinical actions for this patient, "
+                    "each with its guideline basis and cautions. Consider the current "
+                    "medication list for interactions. Cite evidence tags where "
+                    "applicable. " + (inp.request or ""))
+        out = self.llm.complete_json([LLMMessage(role="user", content=prompt)],
+                                     schema=self.SCHEMA, system=self._system_prompt())
+        options = [TreatmentOption(**o) for o in out.get("options", [])
+                   if isinstance(o, dict) and "intervention" in o][:4]
+        return TreatmentOutput(
+            options=options,
+            summary=str(out.get("summary", ""))[:500],
+            confidence=float(out.get("confidence", 0.0) or 0.0),
+            rationale=str(out.get("rationale", ""))[:500])

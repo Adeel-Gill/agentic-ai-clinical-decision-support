@@ -23,8 +23,9 @@ htmlcov/
 # Logs & local data
 logs/
 *.log
-data/
+data/*
 !data/.gitkeep
+!data/guidelines/
 
 # Models / embeddings cache
 .cache/

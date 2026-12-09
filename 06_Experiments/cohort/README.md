@@ -33,12 +33,20 @@ python -m acdss.cohort.extract_cohort --data C:/data/mimic-iv --out C:/data/mimi
 | In-hospital mortality (T1) | 60 | 12.0% | 9.96% |
 | Prolonged ICU stay > 7 d (T2) | 68 | 13.6% | 13.1% |
 | 30-day ICU readmission (T4) | 66 | 13.2% | 11.8% |
-| Sepsis-3 onset (T3) | — | **PENDING_PHASE_B** | — |
+| Sepsis-3 onset (T3) | 262 | 52.4% | — (computed on the cohort only) |
 
 Enrichment was minimal and is recorded: one mortality positive added (59 → 60) to meet the
 60-positive floor; cohort rates therefore sit close to population rates and are labeled as
 enriched wherever reported. Age median 66 (IQR 53–76); ICU LOS median 2.15 days.
 
-**Phase B (open):** the Sepsis-3 label (SOFA + suspected-infection windows per
-[singer2016sepsis3; vincent1996sofa]) is not yet computed; the manifest carries an explicit
-`PENDING_PHASE_B` marker so absence can never read as a negative label.
+**Phase B complete (2026-12-09):** Sepsis-3 computed by `acdss.cohort.sepsis3`
+(suspected infection: abx→culture 24 h / culture→abx 72 h; window-worst SOFA ≥ 2 in
+[susp−48 h, susp+24 h], baseline 0; onset = suspicion time) — 315/500 stays with suspected
+infection, 262 positives (52.4%). All operational choices are recorded in
+`cohort_summary.json`. **Interpretation note:** 52.4% sits at the high end of published ICU
+Sepsis-3 prevalence (~30–50% in MIMIC implementations); the suspected-infection→SOFA≥2
+conversion (83%) matches Seymour's reported pattern, and the two documented simplifications
+that inflate (no ventilation requirement in respiration bands 3–4; missing pressor rate scores
+the mid band) and one that deflates (creatinine-only renal) bound the bias. Unlike T1/T2/T4
+(~12–14%), T3 is a majority-class label — metrics in Chapter 4 must report prevalence
+alongside discrimination.

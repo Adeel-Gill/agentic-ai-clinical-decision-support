@@ -1,0 +1,16 @@
+{
+  "computed_utc": "2026-12-09T19:26:50+00:00",
+  "arm": "B3",
+  "model": "gpt-5-mini",
+  "demo_stay": "first stay (sorted), open demo",
+  "wall_seconds": 139.1,
+  "input_tokens": 5017,
+  "output_tokens": 9942,
+  "cost_usd": 0.02114,
+  "verified": true,
+  "violations": [],
+  "n_scores": 4,
+  "n_differential": 5,
+  "n_actions": 4,
+  "short_circuited": false
+}

@@ -1,0 +1,20 @@
+{
+  "arm": "A3",
+  "label": "B3 minus memory",
+  "corpus": "guidelines+timeline",
+  "multi_agent": true,
+  "verification": true,
+  "memory": false,
+  "coordination": "orchestrated",
+  "question": "does long-term context help longitudinal tasks? (RQ2)",
+  "note": "IDENTICAL to B3 in the prototype: persistent memory is not implemented, so A3 is reported as not-exercised, never as a measured null result (R2)",
+  "shared": {
+    "model": "gpt-5-mini-2025-08-07",
+    "provider": "openai",
+    "seed": 42,
+    "split": "test (100 stays, mortality-stratified)",
+    "decision_point_hours": 24.0,
+    "retrieval_k": 8,
+    "guideline_top_n": 4
+  }
+}

@@ -41,21 +41,6 @@ def test_agent_is_abstract() -> None:
         Agent(_StubLLM())  # type: ignore[abstract]
 
 
-@pytest.mark.parametrize("agent_cls", [MonitoringAgent, DiagnosisAgent, RiskPredictionAgent])
-def test_agents_construct(agent_cls) -> None:
-    """Concrete agents construct with an injected LLM and expose a name."""
-    agent = agent_cls(_StubLLM())
-    assert isinstance(agent.name, str) and agent.name
-
-
-@pytest.mark.parametrize("agent_cls", [MonitoringAgent, DiagnosisAgent, RiskPredictionAgent])
-def test_agents_run_not_yet_implemented(agent_cls) -> None:
-    """Scaffold agents raise NotImplementedError until fleshed out."""
-    agent = agent_cls(_StubLLM())
-    with pytest.raises(NotImplementedError):
-        agent.run(_input())
-
-
 def test_output_models_are_typed() -> None:
     """Output models validate confidence bounds."""
     out = MonitoringOutput(agent="monitoring", confidence=0.5)

@@ -66,12 +66,14 @@ class OpenAICompatibleClient(LLMClient):
         *,
         timeout: float = 600.0,
         max_retries: int = 2,
+        reasoning_effort: str = "",
     ) -> None:
         self.base_url = BASE_URLS.get(base_url, base_url).rstrip("/")
         self.model = model
         self._api_key = api_key or None
         self.timeout = timeout
         self.max_retries = max_retries
+        self.reasoning_effort = reasoning_effort  # ""=provider default; cost knob
         self.last_usage: dict[str, int] = {}
 
     # -- transport -------------------------------------------------------
@@ -151,6 +153,8 @@ class OpenAICompatibleClient(LLMClient):
         reasoning = self.model.startswith(("gpt-5", "o1", "o3", "o4"))
         if not reasoning:
             payload["temperature"] = 0
+        elif self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         if max_tokens:
             payload["max_completion_tokens" if reasoning else "max_tokens"] = max_tokens
         if tools:
@@ -186,6 +190,10 @@ class OpenAICompatibleClient(LLMClient):
         }
         if not self.model.startswith(("gpt-5", "o1", "o3", "o4")):
             payload["temperature"] = 0
+        else:
+            payload["max_completion_tokens"] = 8000
+            if self.reasoning_effort:
+                payload["reasoning_effort"] = self.reasoning_effort
         response = self._normalize(self._post("chat/completions", payload))
         text = response.text.strip()
         # Tolerate ```json fences from smaller models.

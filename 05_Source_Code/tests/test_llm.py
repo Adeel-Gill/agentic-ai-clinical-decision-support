@@ -187,3 +187,21 @@ def test_openai_compatible_json_survives_fences_and_garbage(
 def test_openai_compatible_preset_and_trailing_slash() -> None:
     assert OpenAICompatibleClient("groq", "m").base_url == BASE_URLS["groq"]
     assert OpenAICompatibleClient("http://x/v1/", "m").base_url == "http://x/v1"
+
+
+def test_reasoning_effort_applies_to_both_call_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = OpenAICompatibleClient("openai", "gpt-5-mini", api_key="k", reasoning_effort="low")
+    seen = _stub(monkeypatch, client)
+    client.complete(MSG, max_tokens=400)
+    client.complete_json(MSG, schema={"type": "object"})
+    assert [s["reasoning_effort"] for s in seen] == ["low", "low"]
+    assert seen[1]["max_completion_tokens"] == 8000  # runaway-cost cap on the JSON path
+    assert "temperature" not in seen[0] and "temperature" not in seen[1]
+
+
+def test_reasoning_effort_not_sent_to_non_reasoning_models(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = OpenAICompatibleClient("ollama", "qwen2.5:7b", reasoning_effort="low")
+    seen = _stub(monkeypatch, client)
+    client.complete(MSG)
+    client.complete_json(MSG, schema={"type": "object"})
+    assert all("reasoning_effort" not in s for s in seen)

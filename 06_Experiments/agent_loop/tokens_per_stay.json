@@ -1,0 +1,21 @@
+{
+  "computed_utc": "2026-12-09T19:16:35+00:00",
+  "demo_stays": 140,
+  "alerted_fraction": 0.971,
+  "input_tokens_per_alerted_case": {
+    "mean": 1808,
+    "p95": 2041,
+    "min": 1218,
+    "max": 2093
+  },
+  "output_margin": 4.0,
+  "projected_cost_usd": {
+    "per_alerted_case": 0.00129,
+    "cohort_500_all_alerted": 0.65
+  },
+  "pricing_usd_per_mtok": {
+    "input": 0.25,
+    "output": 2.0
+  },
+  "note": "mock run on the open demo; input tokens are real prompt sizes, output tokens are canned and covered by the margin"
+}

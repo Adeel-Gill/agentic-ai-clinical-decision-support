@@ -92,11 +92,28 @@
     ]
   },
   "los_days_median": 2.145787037037037,
-  "sepsis3_label": "PENDING_PHASE_B (SOFA + suspected-infection module not yet implemented; column is an explicit marker)",
+  "sepsis3_label": {
+    "computed_utc": "2026-12-09T19:06:10+00:00",
+    "definition": "suspected infection (abx->culture 24h / culture->abx 72h) + window-worst SOFA >= 2 in [susp-48h, susp+24h], baseline 0; onset = suspicion time [singer2016sepsis3; vincent1996sofa]",
+    "operational_choices": [
+      "antibiotic name list in acdss/cohort/sepsis3.py (systemic antibacterials)",
+      "PaO2/FiO2 paired within 4h, room-air default, ventilation not required for bands 3-4",
+      "cardiovascular: original four pressors; missing rate scores mid band",
+      "renal: creatinine only (urine output omitted); missing GCS treated as 15"
+    ],
+    "suspected_infection_n": 315,
+    "positives": 262,
+    "rate": 0.524
+  },
   "manifest": {
     "path_outside_repo": "C:\\data\\mimic-iv\\cohort\\cohort_manifest.csv",
-    "sha256": "856972cf49c65c8633501adc13ae93b7c48aa2c2f8e8f159725a3f7119cd07e3",
-    "rows": 500
+    "sha256": "364238d59edbee8b276e08b2ed0d33cb37e37b4691781b081a94cfe35de62ed7",
+    "rows": 500,
+    "columns_added": [
+      "sepsis3",
+      "sepsis3_onset",
+      "suspected_infection_time"
+    ]
   },
   "dua_note": "Manifest contains subject identifiers and stays outside the repository (R8)."
 }

@@ -28,6 +28,9 @@ dependencies = [
     "ragas",
     "python-dotenv",
     "mcp",
+    "pandas",
+    "numpy",
+    "scikit-learn",
 ]
 
 [project.optional-dependencies]

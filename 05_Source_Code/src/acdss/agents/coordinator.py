@@ -28,11 +28,15 @@ class CoordinatorAgent(Agent[CoordinatorInput, CoordinatorOutput]):
 
     name = "coordinator"
 
-    def run(self, inp: CoordinatorInput) -> CoordinatorOutput:
-        """Decide the next agents to execute.
+    FULL_PATH = ["diagnosis", "risk", "treatment", "explanation", "verification"]
 
-        TODO: inspect the context/plan and return the ordered agent list
-        (typically: data_retrieval → monitoring → diagnosis → risk → treatment
-        → explanation → verification).
-        """
-        raise NotImplementedError
+    def run(self, inp: CoordinatorInput) -> CoordinatorOutput:
+        """Condition-triggered routing: stable cases short-circuit (latency/cost
+        design, Chapter 3 section 3.4); alerted cases run the full DAG."""
+        alerted = bool(inp.context.active_alerts)
+        path = self.FULL_PATH if alerted else []
+        return CoordinatorOutput(
+            next_agents=path,
+            summary=("full path: " + ", ".join(path)) if alerted else "stable - short-circuit",
+            confidence=1.0,
+            rationale="alerts present" if alerted else "no active alerts")

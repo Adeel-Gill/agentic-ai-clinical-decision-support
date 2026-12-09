@@ -27,9 +27,13 @@ class PlannerAgent(Agent[AgentInput, PlannerOutput]):
     name = "planner"
 
     def run(self, inp: AgentInput) -> PlannerOutput:
-        """Decompose the request into ordered steps.
-
-        TODO: prompt the LLM to emit a structured plan constrained to the known
-        agent names, then validate it.
-        """
-        raise NotImplementedError
+        """Deterministic assessment plan (documented simplification: the
+        prototype's task decomposition is fixed; LLM-generated planning is a
+        scale-out option, not exercised, to keep per-case cost bounded)."""
+        steps = [
+            PlanStep(agent="data_retrieval", task="retrieve timestamp-aware patient evidence"),
+            PlanStep(agent="monitoring", task="trend vitals and raise alerts"),
+            PlanStep(agent="coordinator", task="route by condition"),
+        ]
+        return PlannerOutput(steps=steps, summary="fixed 3-step assessment plan",
+                             confidence=1.0, rationale="deterministic prototype plan")

@@ -1,0 +1,41 @@
+{
+  "computed_utc": "2026-12-09T19:37:29+00:00",
+  "arm": "B3",
+  "model": "gpt-5-mini",
+  "reasoning_effort": "low",
+  "applied_to": "all four LLM calls (complete + complete_json); supersedes the earlier mislabeled low-effort file",
+  "demo_stay": "first stay (sorted), open demo - same as paid_smoke.json",
+  "wall_seconds": 70.0,
+  "input_tokens": 4996,
+  "output_tokens": 4639,
+  "per_agent_in_out": {
+    "diagnosis": [
+      1217,
+      1379
+    ],
+    "risk": [
+      1262,
+      946
+    ],
+    "treatment": [
+      1172,
+      1841
+    ],
+    "explanation": [
+      1345,
+      473
+    ]
+  },
+  "cost_usd": 0.01053,
+  "verified": true,
+  "violations": [],
+  "n_scores": 4,
+  "n_differential": 5,
+  "n_actions": 4,
+  "scores": {
+    "mortality": 0.1,
+    "prolonged_los": 0.25,
+    "sepsis": 0.65,
+    "icu_readmit_30d": 0.06
+  }
+}

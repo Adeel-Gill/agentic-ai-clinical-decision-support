@@ -1,0 +1,19 @@
+{
+  "arm": "B0",
+  "label": "single LLM zero-shot",
+  "corpus": "none",
+  "multi_agent": false,
+  "verification": false,
+  "memory": false,
+  "coordination": null,
+  "question": "RQ1 floor",
+  "shared": {
+    "model": "gpt-5-mini-2025-08-07",
+    "provider": "openai",
+    "seed": 42,
+    "split": "test (100 stays, mortality-stratified)",
+    "decision_point_hours": 24.0,
+    "retrieval_k": 8,
+    "guideline_top_n": 4
+  }
+}
