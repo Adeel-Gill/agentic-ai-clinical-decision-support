@@ -1,0 +1,102 @@
+{
+  "generated_utc": "2026-09-10T17:23:29+00:00",
+  "dataset": "MIMIC-IV v3.1 + MIMIC-IV-Note v2.2 (PhysioNet, credentialed; core tables SHA256-verified 2026-09-10)",
+  "spec": "03_Dataset/Cohort_Definition.md",
+  "seed": 42,
+  "target": 500,
+  "selection_funnel": [
+    {
+      "step": "all ICU stays",
+      "stays": 94458
+    },
+    {
+      "step": "first stay per subject (c2)",
+      "stays": 65366
+    },
+    {
+      "step": "LOS >= 24h (c3/c8)",
+      "stays": 51838
+    },
+    {
+      "step": "adult >= 18 (c1/c7)",
+      "stays": 51838
+    },
+    {
+      "step": "has labs (c4)",
+      "stays": 51691
+    },
+    {
+      "step": "has charted vitals (c5)",
+      "stays": 51691
+    },
+    {
+      "step": "has >= 1 note (c6)",
+      "stays": 40058
+    },
+    {
+      "step": "eligible pool (labeled)",
+      "stays": 40058
+    },
+    {
+      "step": "sampled cohort",
+      "stays": 500
+    }
+  ],
+  "eligible_pool_prevalence": {
+    "mortality": {
+      "n": 3991,
+      "rate": 0.0996
+    },
+    "prolonged_los": {
+      "n": 5265,
+      "rate": 0.1314
+    },
+    "icu_readmit_30d": {
+      "n": 4732,
+      "rate": 0.1181
+    }
+  },
+  "cohort_prevalence": {
+    "mortality": {
+      "n": 60,
+      "rate": 0.12
+    },
+    "prolonged_los": {
+      "n": 68,
+      "rate": 0.136
+    },
+    "icu_readmit_30d": {
+      "n": 66,
+      "rate": 0.132
+    }
+  },
+  "enrichment": {
+    "applied": true,
+    "floors": {
+      "mortality": {
+        "before": 59,
+        "after": 60
+      }
+    }
+  },
+  "splits": {
+    "train": 300,
+    "test": 100,
+    "calibration": 100
+  },
+  "age_summary": {
+    "median": 66.0,
+    "iqr": [
+      53.0,
+      76.0
+    ]
+  },
+  "los_days_median": 2.145787037037037,
+  "sepsis3_label": "PENDING_PHASE_B (SOFA + suspected-infection module not yet implemented; column is an explicit marker)",
+  "manifest": {
+    "path_outside_repo": "C:\\data\\mimic-iv\\cohort\\cohort_manifest.csv",
+    "sha256": "856972cf49c65c8633501adc13ae93b7c48aa2c2f8e8f159725a3f7119cd07e3",
+    "rows": 500
+  },
+  "dua_note": "Manifest contains subject identifiers and stays outside the repository (R8)."
+}

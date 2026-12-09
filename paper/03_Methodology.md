@@ -2,16 +2,17 @@
 
 ## 3.1 Design Overview
 
-The framework follows a design-science approach [hevner2004design]: an artifact (the layered
-agentic framework) is constructed to close identified gaps and evaluated against explicit
-metrics. Six layers organize the system: data, memory, reasoning and knowledge, agent
-orchestration, clinical decision, and trustworthy AI. A clinician dashboard and
-human-in-the-loop validation close the loop, and a cross-cutting trustworthy-AI panel
-(explainability, audit logs, safety checks, bias monitoring, human oversight) governs every
-layer. Figure 1 shows the full architecture over MIMIC-IV; this section states only the
-components that carry the paper's claims. Table 1 summarizes, per component, what is
-designed, what is implemented, and what has been evaluated, so that the boundary between the
-completed pilot (Section 5) and the planned full evaluation (Section 3.6) is explicit.
+The framework is guided by a design-science approach [hevner2004design]: building a
+functional tool to fix specific gaps and then testing it against concrete metrics. Six
+sequential layers organize the architecture — data, memory, reasoning and knowledge, agent
+orchestration, clinical decision, and trustworthy AI — and the loop is closed at the top by a
+clinician dashboard and a structured human-in-the-loop validation process. A cross-cutting
+governing panel monitors every layer through five core elements: explainability, detailed
+audit logs, active safety checks, bias monitoring, and direct human oversight. Figure 1 maps
+out the overall system architecture running on MIMIC-IV, while Table 1 outlines exactly which
+parts of the system have been built and tested versus those that are still just designs — an
+explicit separation so a reader can clearly tell what is already a working pilot study
+(Section 5) versus what is still a planned future evaluation (Section 3.6).
 
 Table: Component status: designed, implemented, and evaluated.
 | Component | Designed | Implemented | Evaluated |
@@ -28,15 +29,16 @@ Table: Component status: designed, implemented, and evaluated.
 
 ## 3.2 Patient-Timeline Retrieval
 
-The memory layer treats the patient's longitudinal EHR trajectory as a first-class retrieval
-corpus alongside (not instead of) external medical knowledge. Four stores are maintained:
-short-term working context; long-term patient memory (admissions, diagnoses, medications,
-procedures); a vector database over clinical notes and events; and clinical context memory for
-the active monitoring episode. Memory operations follow the construction, management, and
-retrieval decomposition of the agent-memory literature [wu2025memory]. Writes are explicit
-events linked to source records. Management handles decay and revision, so a corrected lab
-value supersedes but does not erase its predecessor. Retrieval is timestamp-aware, which keeps
-the evidence set limited to what was knowable at decision time. Retrieval-augmented generation
+In this framework, the patient's own record is not just input: the longitudinal EHR
+trajectory becomes a first-class retrieval corpus alongside external medical knowledge. Four
+stores hold it — short-term working context; long-term patient memory covering admissions,
+diagnoses, medications, and procedures; a vector database over clinical notes and events; and
+clinical context memory for the active monitoring episode. Memory operations follow the
+construction, management, and retrieval decomposition of the agent-memory literature
+[wu2025memory], and every write is an explicit event tied to its source record. When a lab
+value is corrected, the new value supersedes the old one but does not erase the predecessor
+from the history. Timestamps ensure that retrieved evidence is strictly limited to what was
+actually knowable at the moment the decision was made. Retrieval-augmented generation
 then draws on both corpora, the patient timeline and guideline or literature knowledge
 [lewis2020rag; singh2025agenticrag], and every recommendation can therefore cite
 patient-specific evidence rather than population-level knowledge alone
@@ -109,8 +111,16 @@ clinician review where the record is ambiguous. The primary metrics are defined 
 (1) Decision quality: discrimination (AUROC) and calibration of predicted risk against these
 labels, compared with revisited MIMIC-IV baselines [lovon2025mimic]. (2) Grounding rate: of
 the atomic claims extracted from a recommendation, the fraction entailed by at least one
-retrieved patient-evidence item, following RAG-evaluation practice [es2024ragas]. (3)
-Verification-gate effectiveness: among recommendations independently judged ungrounded, the
+retrieved patient-evidence item, following RAG-evaluation practice [es2024ragas]. (3) Verification-gate effectiveness: the catch rate answers what fraction of
+recommendations independently judged ungrounded the gate successfully blocks, under a fixed
+clinician-review budget reflecting realistic, capped review resources. (4) Audit-trail
+faithfulness: a logged reference counts as faithful only if it points back to its original
+raw source record and matches the exact clinical value the system actually utilized; the
+human spot-audit sample is sized to keep the faithfulness estimate within ±5 percentage
+points at 95% confidence, assuming the maximum-variance baseline p = 0.5 (approximately 385
+references, or the full trail when smaller). Adjudication is strictly binary: any partial
+error — resolving to the right table but the wrong row, or citing an outdated value — counts
+as completely unfaithful.: among recommendations independently judged ungrounded, the
 fraction the gate blocks (catch rate) at a fixed clinician-review budget. (4) Audit-trail
 faithfulness: the fraction of logged evidence references that both re-resolve to the source
 record and match the value the system actually used, under human spot audit of a random

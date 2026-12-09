@@ -3,9 +3,10 @@
 **Status: ✅ CREDENTIALED 2026-08-22, 2:25 a.m. (account `adeelmasih`)** — application
 submitted 2026-08-14, approved in eight days.
 
-**Training report SUBMITTED 2026-08-25** (correct `citiCompletionReport_*.pdf`, after the
-certificate was rejected) — awaiting PhysioNet review; status visible at
-`physionet.org/settings/certification/`.
+**✅ H2 COMPLETE 2026-09-01: training shows ACTIVE** on the Certification page (report
+submitted 2026-08-25, accepted). Full access chain done: credentialed 2026-08-22 → CITI
+completed 2026-08-25 (score 97) → both DUAs signed 2026-08-25 → training Active 2026-09-01.
+Only remaining step: run the selective download (below).
 
 **Remaining steps, in order (author actions):**
 1. **Training tab** — confirm the CITI "Data or Specimens Only Research" completion report is

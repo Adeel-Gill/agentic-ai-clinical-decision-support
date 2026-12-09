@@ -56,30 +56,41 @@ build in under three seconds, timestamp-aware retrieval answers in roughly 12 ms
 returning future information, the verification gate's evidence requirement suppresses false
 alerts faster than true ones (86\% versus 57\% blocked at four required signals), and every
 logged audit-trail reference re-resolves against the source record. These are feasibility
-results on a 100-patient cohort, and the paper reports them with that caveat throughout.
+results on a 100-patient cohort, and the paper repeats that caveat at every turn.
 
-The remainder of the paper reviews related work (Section~II), details the framework and its
-evaluation design (Section~III), discusses implications and limitations (Section~IV), and
-reports the pilot study (Section~V).
+Section~II covers the progress agentic AI has made in healthcare --- its architecture,
+clinical applications, and retrieval --- and where existing systems still need improvement:
+continuously monitoring a patient's condition over time, keeping recommendations valid based
+on the patient's history, and trustworthy audit trails. Section~III explains how the system is
+designed and implemented, how its mechanisms work, and exactly how we will evaluate whether
+the complete framework improves trustworthy longitudinal clinical decision support. Section~IV
+discusses what the framework does and how it differs from other practices, how we make sure
+the AI does not harm patients or give dangerous advice, what the current pilot cannot prove
+yet, and what testing is needed before the framework moves toward clinical use. Section~V
+reports the pilot on actual, de-identified ICU data.
 
 
 \section{Related Work}
 
-We organize prior work around four questions that any clinical decision-support agent must
-answer: how agents are built, what medical agents actually do, what their retrieval is
-grounded in, and how anyone would know whether to trust them. Reading the literature through
-these questions, rather than system by system, makes the unoccupied territory visible.
+Looking at each system separately would hide their shared gaps and hidden limitations.
+Instead, this review asks four questions of every system: how the agents are built, their
+actual roles in medicine, where they get their information, and how to trust their results.
+Together, the answers show the main problem this study solves.
 
 \subsection{How Agents Are Built}
 
-The technical substrate of agentic systems accumulated in three recognizable waves. The first
-gave single agents their core competencies: interleaving reasoning with action
-\cite{yao2023react}, acquiring tool use without hand-labeled supervision \cite{schick2023toolformer},
-and, as surveys of the period document, coupling these with memory, planning, and
-self-reflection into a general architecture \cite{wang2024survey,shinn2023reflexion}. A second
-wave asked how several such agents should work together, and its answers differ mainly in
-where coordination logic lives: in conversation itself \cite{wu2024autogen}, in assigned social
-roles \cite{li2023camel}, or in codified standard operating procedures \cite{hong2024metagpt}. The
+Research on agentic systems first established the core competencies and architectural
+foundations of single agents. In this first wave, ReAct integrated reasoning and acting,
+allowing the agent to alternate between thinking about the problem and taking action
+\cite{yao2023react}; Toolformer learned how to use external tools automatically, without manual,
+hand-labeled training data \cite{schick2023toolformer}; and the period's surveys argued that a
+complete agent needs a memory layer to store context, a planning system to plot out steps,
+and self-reflection to review its actions \cite{wang2024survey,shinn2023reflexion}. A second wave
+focused on how multiple agents can collaborate and coordinate with one another, and its
+systems answered the coordination question in three ways: AutoGen through natural
+conversation between the agents themselves \cite{wu2024autogen}, CAMEL through assigned social
+roles and identities \cite{li2023camel}, and MetaGPT through standard operating procedures and
+workflows \cite{hong2024metagpt}. The
 third wave is consolidation. Collaboration patterns now have a formal taxonomy
 \cite{tran2025collaboration}, cognitive modules a brain-inspired reference blueprint
 \cite{liu2025foundationagents}, memory a construction--management--retrieval decomposition
@@ -98,27 +109,29 @@ the infrastructure work is silent on them by design.
 \subsection{What Medical Agents Do}
 
 Work applying language models to medicine splits into two generations distinguished by where
-capability resides. In the first, capability is parametric: models encode clinical knowledge
-\cite{singhal2023clinical}, answer examination questions at expert level \cite{singhal2025medpalm2},
-extend across modalities \cite{tu2024generalist}, and are reproduced in open weights
-\cite{toma2023clinicalcamel}. The second generation externalizes capability into structure around
-the model, and the choice of structure is what differentiates otherwise similar systems.
-Some externalize \emph{deliberation}, convening role-played specialist panels or simulated
-clinical environments in which diagnostic behavior can develop
-\cite{tang2024medagents,li2024agenthospital,schmidgall2024agentclinic}. Some externalize
-\emph{record access}, generating executable queries over structured EHR tables \cite{shi2024ehragent}.
-Some externalize \emph{computation}, delegating therapeutic reasoning, risk scoring, or image
-analysis to hundreds of validated tools rather than trusting generation
-\cite{gao2025txagent,liu2025riskagent,fallahpour2025medrax}. Others externalize the
-\emph{interaction policy} itself, learning when to ask rather than answer \cite{feng2025doctoragent},
-or extend dialogue systems toward multi-visit management and multimodal evidence gathering
+capability resides. In the first generation, capability lived directly inside the model's own parameters: these
+models could store and recall medical facts \cite{singhal2023clinical}, answer expert-level
+licensing exam questions \cite{singhal2025medpalm2}, process multimodal inputs instead of just
+text \cite{tu2024generalist}, and run locally as open-weights models \cite{toma2023clinicalcamel}. In
+the second generation, capabilities moved outward into designed structures and frameworks
+built around the model itself --- and which structure a system builds is what sets it apart.
+Specialist panels and simulated clinics move \emph{deliberation} --- the collaborative clinical
+reasoning process --- outside the model
+\cite{tang2024medagents,li2024agenthospital,schmidgall2024agentclinic}. EHR-query systems move
+\emph{record access}, the mechanism for querying and reading patient databases, outside
+\cite{shi2024ehragent}. Tool-calling frameworks hand precise math, clinical scoring, and image
+analysis to validated external tools, to avoid relying on or trusting the model's raw text
+generation \cite{gao2025txagent,liu2025riskagent,fallahpour2025medrax}. And some systems move
+the \emph{interaction policy} --- managing how the system converses and coordinates dialogue over
+time --- outside, knowing when to keep asking questions instead of answering
+\cite{feng2025doctoragent} and tracking information across visits
 \cite{palepu2025disease,saab2025multimodal}.
 
-Viewed together, these design choices share an assumption that none of the papers states:
-the patient exists only for the duration of a prompt. Whatever is externalized (deliberation,
-queries, tools, or dialogue policy), patient state is reassembled from the scenario at each
-step, and none of these systems carries an evidence-linked model of one real patient forward
-through an admission. The broadest survey of the area finds the research effort concentrated on clinical
+These designs, different as they are, silently assume that the patient only exists for the
+brief duration of an individual prompt. No matter which structure sits outside the model, the
+patient's state has to be completely reconstructed from scratch at each new step of the
+interaction --- and none of these systems maintains or carries forward a persistent,
+evidence-linked model of a real patient throughout an entire hospital admission. The broadest survey of the area finds the research effort concentrated on clinical
 decision-making while naming implementation barriers among the field's central open
 challenges \cite{wang2025baymax}. The gap this paper targets sits at the intersection of those
 two observations.
@@ -176,36 +189,37 @@ catching: taxonomies of medical hallucination grounded in clinician annotation
 uncertainty rather than bare answers \cite{atf2025uncertainty}, threat models spanning an agent's
 reasoning, memory, and tools \cite{yu2025trustagent}, and adversarial evidence that multi-agent
 topology determines how far a compromised agent's influence spreads \cite{chen2025medsentry}.
-Regulatory analysis converges from a third direction: general-purpose models already emit
-output meeting medical-device criteria \cite{weissman2025unregulated}, prompting proposed
-governance for "unconfined non-deterministic clinical software" built on guardrails,
-moderation, and inspectability \cite{tan2026undcs}. Even the human backstop is less settled than
-assumed; the sole meta-analysis of clinician--LLM collaboration reports gains that are
-statistically fragile alongside non-trivial error rates in collaborative outputs
-\cite{wang2026collaboration}.
+Regulators form the third literature. General-purpose models are already generating outputs
+that meet the regulatory criteria of a medical device \cite{weissman2025unregulated}, and proposed
+governance for "unconfined non-deterministic clinical software" demands three protective
+shields: structural guardrails, system moderation, and thorough inspectability \cite{tan2026undcs}.
+The human backstop is not a settled answer either: the meta-analysis of clinician--LLM
+collaboration revealed that performance improvements are statistically fragile, and these
+combined efforts still produce a non-trivial rate of errors \cite{wang2026collaboration}.
 
-Each literature names a requirement: grounded recommendations, calibrated confidence
-estimates, inspectable trails, structured oversight. To the best of our knowledge, none reports a
-system in which those requirements are implemented together and \emph{measured} end-to-end on
-de-identified real-world patient records. That
-measurement, rather than any single component, is what the framework presented next is
-designed to make possible.
+Each of these research areas keeps naming the same four requirements: evidence-grounded
+recommendations, calibrated confidence scores, inspectable audit trails, and structured
+clinician oversight. No published system, as far as we found, has implemented all four of
+these safeguards together and measured their performance end-to-end on de-identified
+real-world clinical records. This paper proposes a clinical framework designed specifically
+to combine and test these elements together.
 
 
 \section{Methodology}
 
 \subsection{Design Overview}
 
-The framework follows a design-science approach \cite{hevner2004design}: an artifact (the layered
-agentic framework) is constructed to close identified gaps and evaluated against explicit
-metrics. Six layers organize the system: data, memory, reasoning and knowledge, agent
-orchestration, clinical decision, and trustworthy AI. A clinician dashboard and
-human-in-the-loop validation close the loop, and a cross-cutting trustworthy-AI panel
-(explainability, audit logs, safety checks, bias monitoring, human oversight) governs every
-layer. Fig.~\ref{fig:arch} shows the full architecture over MIMIC-IV; this section states only the
-components that carry the paper's claims. Table~\ref{tab:1} summarizes, per component, what is
-designed, what is implemented, and what has been evaluated, so that the boundary between the
-completed pilot (Section~V) and the planned full evaluation (Section~III-F) is explicit.
+The framework is guided by a design-science approach \cite{hevner2004design}: building a
+functional tool to fix specific gaps and then testing it against concrete metrics. Six
+sequential layers organize the architecture --- data, memory, reasoning and knowledge, agent
+orchestration, clinical decision, and trustworthy AI --- and the loop is closed at the top by a
+clinician dashboard and a structured human-in-the-loop validation process. A cross-cutting
+governing panel monitors every layer through five core elements: explainability, detailed
+audit logs, active safety checks, bias monitoring, and direct human oversight. Fig.~\ref{fig:arch} maps
+out the overall system architecture running on MIMIC-IV, while Table~\ref{tab:1} outlines exactly which
+parts of the system have been built and tested versus those that are still just designs --- an
+explicit separation so a reader can clearly tell what is already a working pilot study
+(Section~V) versus what is still a planned future evaluation (Section~III-F).
 
 \begin{table}[!t]
 \caption{Component status: designed, implemented, and evaluated.}
@@ -231,15 +245,16 @@ Longitudinal evaluation on full MIMIC-IV & Yes & No & Planned (Section~III-F) \\
 
 \subsection{Patient-Timeline Retrieval}
 
-The memory layer treats the patient's longitudinal EHR trajectory as a first-class retrieval
-corpus alongside (not instead of) external medical knowledge. Four stores are maintained:
-short-term working context; long-term patient memory (admissions, diagnoses, medications,
-procedures); a vector database over clinical notes and events; and clinical context memory for
-the active monitoring episode. Memory operations follow the construction, management, and
-retrieval decomposition of the agent-memory literature \cite{wu2025memory}. Writes are explicit
-events linked to source records. Management handles decay and revision, so a corrected lab
-value supersedes but does not erase its predecessor. Retrieval is timestamp-aware, which keeps
-the evidence set limited to what was knowable at decision time. Retrieval-augmented generation
+In this framework, the patient's own record is not just input: the longitudinal EHR
+trajectory becomes a first-class retrieval corpus alongside external medical knowledge. Four
+stores hold it --- short-term working context; long-term patient memory covering admissions,
+diagnoses, medications, and procedures; a vector database over clinical notes and events; and
+clinical context memory for the active monitoring episode. Memory operations follow the
+construction, management, and retrieval decomposition of the agent-memory literature
+\cite{wu2025memory}, and every write is an explicit event tied to its source record. When a lab
+value is corrected, the new value supersedes the old one but does not erase the predecessor
+from the history. Timestamps ensure that retrieved evidence is strictly limited to what was
+actually knowable at the moment the decision was made. Retrieval-augmented generation
 then draws on both corpora, the patient timeline and guideline or literature knowledge
 \cite{lewis2020rag,singh2025agenticrag}, and every recommendation can therefore cite
 patient-specific evidence rather than population-level knowledge alone
@@ -312,8 +327,16 @@ clinician review where the record is ambiguous. The primary metrics are defined 
 (1) Decision quality: discrimination (AUROC) and calibration of predicted risk against these
 labels, compared with revisited MIMIC-IV baselines \cite{lovon2025mimic}. (2) Grounding rate: of
 the atomic claims extracted from a recommendation, the fraction entailed by at least one
-retrieved patient-evidence item, following RAG-evaluation practice \cite{es2024ragas}. (3)
-Verification-gate effectiveness: among recommendations independently judged ungrounded, the
+retrieved patient-evidence item, following RAG-evaluation practice \cite{es2024ragas}. (3) Verification-gate effectiveness: the catch rate answers what fraction of
+recommendations independently judged ungrounded the gate successfully blocks, under a fixed
+clinician-review budget reflecting realistic, capped review resources. (4) Audit-trail
+faithfulness: a logged reference counts as faithful only if it points back to its original
+raw source record and matches the exact clinical value the system actually utilized; the
+human spot-audit sample is sized to keep the faithfulness estimate within ±5 percentage
+points at 95\% confidence, assuming the maximum-variance baseline p = 0.5 (approximately 385
+references, or the full trail when smaller). Adjudication is strictly binary: any partial
+error --- resolving to the right table but the wrong row, or citing an outdated value --- counts
+as completely unfaithful.: among recommendations independently judged ungrounded, the
 fraction the gate blocks (catch rate) at a fixed clinician-review budget. (4) Audit-trail
 faithfulness: the fraction of logged evidence references that both re-resolve to the source
 record and match the value the system actually used, under human spot audit of a random
@@ -416,7 +439,14 @@ always be reported with sensitivity alongside false-alert suppression, as the pi
 operating curve does, so the trade-off is chosen deliberately rather than inherited from a
 default. And suppression must never be silent: in this framework blocked alerts remain
 visible and overridable in a dedicated queue rather than being discarded, so the gate
-defers, rather than replaces, clinical judgment on the alerts it declines to forward. The
+defers, rather than replaces, clinical judgment on the alerts it This floor has three direct consequences for the design. Clinical governance, rather than
+engineering, must define the evidence window and signal threshold, because they are core
+safety settings that dictate clinical risk and tolerance. Sensitivity must always be reported
+alongside false-alert suppression --- as the pilot's operating curve does --- so clinical teams
+can make deliberate, informed choices about safety trade-offs instead of accepting default
+software thresholds. And gated alerts are never silently discarded: they are routed to a
+dedicated review queue where clinicians can inspect and override them, so the gate defers to,
+rather than replaces, active clinical judgment. The
 full evaluation will report sensitivity at every operating point, and we regard any
 deployment decision that has not confronted this floor explicitly as unsafe.
 
@@ -464,18 +494,20 @@ only from events time-stamped within the first 24 h of the ICU stay, while the m
 label derives from the discharge disposition recorded at the end of the admission; prior
 admissions entered the timeline only if discharged strictly before the current admission;
 and imputation and standardization were fit inside each cross-validation training fold via a
-pipeline, never on the full cohort. The verification gate passed an alert only when the patient's retrieved timeline
-contained at least \emph{m} distinct deterioration-relevant signals (tachycardia, hypotension,
-tachypnea, hypoxemia, temperature derangement, elevated lactate, leukocytosis or leukopenia,
-rising creatinine or bilirubin, thrombocytopenia) within the six hours preceding the decision.
-Every gate decision logged its evidence references, and trail faithfulness was measured by
-re-resolving each logged reference against the raw tables.
+pipeline, never on the full cohort. The safety gate let an alert pass through only if the patient's retrieved chronological
+history documented at least \emph{m} distinct deterioration-relevant signals within the six hours
+before the decision, drawn from a specific list: tachycardia, hypotension, tachypnea,
+hypoxemia, temperature derangement, elevated lactate, leukocytosis or leukopenia, rising
+creatinine or bilirubin, thrombocytopenia. For every decision made, the gate wrote down the
+specific evidence references it used, and the honesty of these logs was then tested by
+re-resolving each reference against the raw database tables.
 
 \subsection{Results}
 
-Timeline construction processed all 140 stays in 2.9 s (median 438 events per stay,
-IQR 236--798); 43\% of stays carried at least one prior admission, confirming that longitudinal
-context exists to retrieve even in a small cohort. Retrieval answered queries in 11.7 ms
+Timeline construction was fast: the memory layer processed all 140 stays in 2.9 s total,
+even with highly detailed records (median 438 events per stay, IQR 236--798). That 43\% of
+stays carried at least one prior admission confirms that longitudinal context exists to
+retrieve --- patient histories are rich enough to track even within a small pilot cohort. Retrieval answered queries in 11.7 ms
 median (17.9 ms p95) with full top-k coverage and returned no future information by
 construction. This figure measures the retrieval substrate alone: in the full system, each
 recommendation will additionally incur multiple LLM inference calls, so total response time
@@ -489,8 +521,10 @@ imperfect alert stream against which the gate's behavior can be observed.
 The gate produced the pilot's most instructive result, with an essential scoping caveat:
 everything the gate demonstrates here is demonstrated on a stream of alerts, not on a stream
 of validated predictions, since the baseline generating those alerts has no established
-predictive validity. As the required number of distinct
-recent signals rises from 1 to 6, the pass rate for false alerts falls from 0.90 to 0.05
+predictive validity. When the gate requires a higher number of distinct signals, both false and true alerts
+drop, but false ones are filtered out much more rapidly: as \emph{m} rises from 1 to 6, the
+false-alert pass rate falls from 0.90 to 0.05 while the true-alert pass rate falls from 0.57
+to 0.14. At \emph{m} = 4, the gate blocks 86\% of false alerts while retaining 43\% of true ones. from 1 to 6, the pass rate for false alerts falls from 0.90 to 0.05
 while the pass rate for true alerts falls more slowly (0.57 to 0.14); at m = 4 the gate
 blocks 86\% of false alerts while retaining 43\% of true ones. Evidence-gating therefore
 preferentially suppresses unsupported alerts within this stream, which is the mechanism the

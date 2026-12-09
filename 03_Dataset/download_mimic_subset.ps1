@@ -55,7 +55,7 @@ $bstr   = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 $pass   = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
 [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
 
-$netrc         = Join-Path $env:TEMP ('physionet_{0}.netrc' -f [guid]::NewGuid().ToString('N'))
+$netrc         = Join-Path $env:TEMP ('physionet_{0}.curlcfg' -f [guid]::NewGuid().ToString('N'))
 $script:failed = 0
 $script:got    = 0
 
@@ -67,7 +67,7 @@ function Get-MimicFile {
     $out  = Join-Path $Dir $name
     Write-Host ('  {0,-26} ' -f $name) -NoNewline
 
-    & curl.exe -sSfL --netrc-file $netrc -C - -o $out $Url
+    & curl.exe -sSfL -K $netrc -C - -o $out $Url
     $code = $LASTEXITCODE
 
     if ($code -eq 0) {
@@ -86,8 +86,11 @@ function Get-MimicFile {
 }
 
 try {
-    "machine physionet.org login $user password $pass" |
-        Out-File -FilePath $netrc -Encoding ascii
+    # curl config format; quoting makes special characters in the password safe,
+    # and -K applies the credentials preemptively (PhysioNet 403s without a 401
+    # challenge, so netrc-style challenge-response never fires).
+    $escaped = ($user + ':' + $pass) -replace '\\', '\\' -replace '"', '\"'
+    ('user = "' + $escaped + '"') | Out-File -FilePath $netrc -Encoding ascii
     $pass = $null
     & icacls $netrc /inheritance:r /grant:r "$($env:USERNAME):(R,W)" | Out-Null
 

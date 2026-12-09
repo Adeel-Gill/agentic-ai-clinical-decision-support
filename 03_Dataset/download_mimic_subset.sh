@@ -33,14 +33,17 @@ read -rsp "PhysioNet password: " PN_PASS; echo
 
 NETRC="$(mktemp)"; chmod 600 "$NETRC"
 trap 'rm -f "$NETRC"' EXIT
-printf 'machine physionet.org login %s password %s\n' "$PN_USER" "$PN_PASS" > "$NETRC"
-unset PN_PASS
+# curl config format, quoted (password special chars safe), applied PREEMPTIVELY
+# via -K: PhysioNet returns 403 without a 401 challenge, so netrc never fires.
+esc="${PN_PASS//\\/\\\\}"; esc="${esc//\"/\\\"}"
+printf 'user = "%s:%s"\n' "$PN_USER" "$esc" > "$NETRC"
+unset PN_PASS esc
 
 fetch() {  # fetch <url> <out_dir>
     local url="$1" dir="$2" name; name="$(basename "$url")"
     mkdir -p "$dir"
     printf '  %-28s ' "$name"
-    if curl -sSfL --netrc-file "$NETRC" -C - -o "$dir/$name" "$url" 2>/tmp/curl_err; then
+    if curl -sSfL -K "$NETRC" -C - -o "$dir/$name" "$url" 2>/tmp/curl_err; then
         printf 'ok (%s)\n' "$(du -h "$dir/$name" | cut -f1)"
     else
         # curl exits 33/36 when the file is already complete and cannot be resumed

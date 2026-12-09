@@ -16,9 +16,9 @@ Companion to Chapter 4 (`07_Thesis/Chapter_4/Chapter_4.md`). **Planned, not run.
 | ID | Task | Type | Reference standard |
 |---|---|---|---|
 | T1 | In-hospital mortality | Binary classification | Recorded outcome |
-| T2 | ICU transfer / escalation | Binary classification | Recorded outcome |
+| T2 | Prolonged ICU stay (> 7 days) | Binary classification | Computed from `icustays` in/out timestamps |
 | T3 | Sepsis onset | Binary classification | Sepsis-3-style operational definition [singer2016sepsis3] |
-| T4 | 30-day readmission | Binary classification | Recorded outcome |
+| T4 | 30-day ICU readmission | Binary classification | Later `icustays` rows consulted as label only (no feature leakage) |
 | T5 | Diagnosis support | Ranked differential | Recorded discharge diagnoses (imperfect) |
 | T6 | Treatment recommendation | Open-ended actions | Guideline concordance + safety rubric + clinician review |
 | C1 | MedQA (accuracy control) | Multiple choice | Answer key [jin2021medqa] |

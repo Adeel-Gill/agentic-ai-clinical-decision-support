@@ -126,3 +126,31 @@ ten were rewritten as described in section A; the revised text is in the manuscr
 - Most journals require disclosure of AI writing assistance — check the venue's policy and
   disclose accordingly. The strongest authenticity step remaining is the author's own
   revision pass, so the final phrasing carries the author's voice.
+
+
+---
+
+## Addendum — Author-rewrite pass (2026-09-01/02)
+
+Following two identical Turnitin AI-writing reports (22%, 13 segments; submissions
+trn:oid:::1:3637953190 and trn:oid:::3618:150233983), the author rewrote all 14 flagged
+passages (~1,250 words) under a structured elicitation protocol documented in
+`REVIEW/AI_Rewrite_Support_Kit.md` and `REVIEW/AI_Rewrite_Quiz_Passages_3-14.md`:
+
+- The assistant asked short comprehension questions per passage; **the author answered in his
+  own words**; the assistant assembled the author's phrases with connectors only, restored
+  citation keys and locked numbers, and the author approved every assembled passage before
+  placement. The assistant wrote no replacement prose (per `.ai/RULES.md` R5.1). An
+  author-submitted third-party "humanized" rewrite was rejected on the same grounds.
+- Integrity adjustments made during assembly, disclosed at the time: a "first framework"
+  priority claim was declined; "proves" softened to "confirms"; canonical layer names and the
+  clinical signal list kept verbatim as fixed terminology; tense corrected to past for pilot
+  reporting.
+- Verification after placement: every must-survive claim, number, and citation key from the
+  support kit checked — ALL PASS; both reference builds regenerated (59/59 keys resolve, no
+  unresolved brackets); pilot figures byte-identical (2.9 s, 438/236–798, 43%, 0.90→0.05,
+  0.57→0.14, 86%/43% at m = 4, 183/183, AUROC 0.641 CI 0.478–0.792).
+
+The AI-Assistance Disclosure remains accurate: drafting and editing assistance under the
+authors' direction, with all content author-reviewed; the passages above are now
+author-written. Sections not flagged by Turnitin were not altered.

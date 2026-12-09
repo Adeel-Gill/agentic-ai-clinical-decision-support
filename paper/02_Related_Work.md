@@ -1,20 +1,24 @@
 # 2. Related Work
 
-We organize prior work around four questions that any clinical decision-support agent must
-answer: how agents are built, what medical agents actually do, what their retrieval is
-grounded in, and how anyone would know whether to trust them. Reading the literature through
-these questions, rather than system by system, makes the unoccupied territory visible.
+Looking at each system separately would hide their shared gaps and hidden limitations.
+Instead, this review asks four questions of every system: how the agents are built, their
+actual roles in medicine, where they get their information, and how to trust their results.
+Together, the answers show the main problem this study solves.
 
 ## 2.1 How Agents Are Built
 
-The technical substrate of agentic systems accumulated in three recognizable waves. The first
-gave single agents their core competencies: interleaving reasoning with action
-[yao2023react], acquiring tool use without hand-labeled supervision [schick2023toolformer],
-and, as surveys of the period document, coupling these with memory, planning, and
-self-reflection into a general architecture [wang2024survey; shinn2023reflexion]. A second
-wave asked how several such agents should work together, and its answers differ mainly in
-where coordination logic lives: in conversation itself [wu2024autogen], in assigned social
-roles [li2023camel], or in codified standard operating procedures [hong2024metagpt]. The
+Research on agentic systems first established the core competencies and architectural
+foundations of single agents. In this first wave, ReAct integrated reasoning and acting,
+allowing the agent to alternate between thinking about the problem and taking action
+[yao2023react]; Toolformer learned how to use external tools automatically, without manual,
+hand-labeled training data [schick2023toolformer]; and the period's surveys argued that a
+complete agent needs a memory layer to store context, a planning system to plot out steps,
+and self-reflection to review its actions [wang2024survey; shinn2023reflexion]. A second wave
+focused on how multiple agents can collaborate and coordinate with one another, and its
+systems answered the coordination question in three ways: AutoGen through natural
+conversation between the agents themselves [wu2024autogen], CAMEL through assigned social
+roles and identities [li2023camel], and MetaGPT through standard operating procedures and
+workflows [hong2024metagpt]. The
 third wave is consolidation. Collaboration patterns now have a formal taxonomy
 [tran2025collaboration], cognitive modules a brain-inspired reference blueprint
 [liu2025foundationagents], memory a construction–management–retrieval decomposition
@@ -33,27 +37,29 @@ the infrastructure work is silent on them by design.
 ## 2.2 What Medical Agents Do
 
 Work applying language models to medicine splits into two generations distinguished by where
-capability resides. In the first, capability is parametric: models encode clinical knowledge
-[singhal2023clinical], answer examination questions at expert level [singhal2025medpalm2],
-extend across modalities [tu2024generalist], and are reproduced in open weights
-[toma2023clinicalcamel]. The second generation externalizes capability into structure around
-the model, and the choice of structure is what differentiates otherwise similar systems.
-Some externalize *deliberation*, convening role-played specialist panels or simulated
-clinical environments in which diagnostic behavior can develop
-[tang2024medagents; li2024agenthospital; schmidgall2024agentclinic]. Some externalize
-*record access*, generating executable queries over structured EHR tables [shi2024ehragent].
-Some externalize *computation*, delegating therapeutic reasoning, risk scoring, or image
-analysis to hundreds of validated tools rather than trusting generation
-[gao2025txagent; liu2025riskagent; fallahpour2025medrax]. Others externalize the
-*interaction policy* itself, learning when to ask rather than answer [feng2025doctoragent],
-or extend dialogue systems toward multi-visit management and multimodal evidence gathering
+capability resides. In the first generation, capability lived directly inside the model's own parameters: these
+models could store and recall medical facts [singhal2023clinical], answer expert-level
+licensing exam questions [singhal2025medpalm2], process multimodal inputs instead of just
+text [tu2024generalist], and run locally as open-weights models [toma2023clinicalcamel]. In
+the second generation, capabilities moved outward into designed structures and frameworks
+built around the model itself — and which structure a system builds is what sets it apart.
+Specialist panels and simulated clinics move *deliberation* — the collaborative clinical
+reasoning process — outside the model
+[tang2024medagents; li2024agenthospital; schmidgall2024agentclinic]. EHR-query systems move
+*record access*, the mechanism for querying and reading patient databases, outside
+[shi2024ehragent]. Tool-calling frameworks hand precise math, clinical scoring, and image
+analysis to validated external tools, to avoid relying on or trusting the model's raw text
+generation [gao2025txagent; liu2025riskagent; fallahpour2025medrax]. And some systems move
+the *interaction policy* — managing how the system converses and coordinates dialogue over
+time — outside, knowing when to keep asking questions instead of answering
+[feng2025doctoragent] and tracking information across visits
 [palepu2025disease; saab2025multimodal].
 
-Viewed together, these design choices share an assumption that none of the papers states:
-the patient exists only for the duration of a prompt. Whatever is externalized (deliberation,
-queries, tools, or dialogue policy), patient state is reassembled from the scenario at each
-step, and none of these systems carries an evidence-linked model of one real patient forward
-through an admission. The broadest survey of the area finds the research effort concentrated on clinical
+These designs, different as they are, silently assume that the patient only exists for the
+brief duration of an individual prompt. No matter which structure sits outside the model, the
+patient's state has to be completely reconstructed from scratch at each new step of the
+interaction — and none of these systems maintains or carries forward a persistent,
+evidence-linked model of a real patient throughout an entire hospital admission. The broadest survey of the area finds the research effort concentrated on clinical
 decision-making while naming implementation barriers among the field's central open
 challenges [wang2025baymax]. The gap this paper targets sits at the intersection of those
 two observations.
@@ -111,17 +117,17 @@ catching: taxonomies of medical hallucination grounded in clinician annotation
 uncertainty rather than bare answers [atf2025uncertainty], threat models spanning an agent's
 reasoning, memory, and tools [yu2025trustagent], and adversarial evidence that multi-agent
 topology determines how far a compromised agent's influence spreads [chen2025medsentry].
-Regulatory analysis converges from a third direction: general-purpose models already emit
-output meeting medical-device criteria [weissman2025unregulated], prompting proposed
-governance for "unconfined non-deterministic clinical software" built on guardrails,
-moderation, and inspectability [tan2026undcs]. Even the human backstop is less settled than
-assumed; the sole meta-analysis of clinician–LLM collaboration reports gains that are
-statistically fragile alongside non-trivial error rates in collaborative outputs
-[wang2026collaboration].
+Regulators form the third literature. General-purpose models are already generating outputs
+that meet the regulatory criteria of a medical device [weissman2025unregulated], and proposed
+governance for "unconfined non-deterministic clinical software" demands three protective
+shields: structural guardrails, system moderation, and thorough inspectability [tan2026undcs].
+The human backstop is not a settled answer either: the meta-analysis of clinician–LLM
+collaboration revealed that performance improvements are statistically fragile, and these
+combined efforts still produce a non-trivial rate of errors [wang2026collaboration].
 
-Each literature names a requirement: grounded recommendations, calibrated confidence
-estimates, inspectable trails, structured oversight. To the best of our knowledge, none reports a
-system in which those requirements are implemented together and *measured* end-to-end on
-de-identified real-world patient records. That
-measurement, rather than any single component, is what the framework presented next is
-designed to make possible.
+Each of these research areas keeps naming the same four requirements: evidence-grounded
+recommendations, calibrated confidence scores, inspectable audit trails, and structured
+clinician oversight. No published system, as far as we found, has implemented all four of
+these safeguards together and measured their performance end-to-end on de-identified
+real-world clinical records. This paper proposes a clinical framework designed specifically
+to combine and test these elements together.

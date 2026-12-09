@@ -31,18 +31,20 @@ only from events time-stamped within the first 24 h of the ICU stay, while the m
 label derives from the discharge disposition recorded at the end of the admission; prior
 admissions entered the timeline only if discharged strictly before the current admission;
 and imputation and standardization were fit inside each cross-validation training fold via a
-pipeline, never on the full cohort. The verification gate passed an alert only when the patient's retrieved timeline
-contained at least *m* distinct deterioration-relevant signals (tachycardia, hypotension,
-tachypnea, hypoxemia, temperature derangement, elevated lactate, leukocytosis or leukopenia,
-rising creatinine or bilirubin, thrombocytopenia) within the six hours preceding the decision.
-Every gate decision logged its evidence references, and trail faithfulness was measured by
-re-resolving each logged reference against the raw tables.
+pipeline, never on the full cohort. The safety gate let an alert pass through only if the patient's retrieved chronological
+history documented at least *m* distinct deterioration-relevant signals within the six hours
+before the decision, drawn from a specific list: tachycardia, hypotension, tachypnea,
+hypoxemia, temperature derangement, elevated lactate, leukocytosis or leukopenia, rising
+creatinine or bilirubin, thrombocytopenia. For every decision made, the gate wrote down the
+specific evidence references it used, and the honesty of these logs was then tested by
+re-resolving each reference against the raw database tables.
 
 ## 5.3 Results
 
-Timeline construction processed all 140 stays in 2.9 s (median 438 events per stay,
-IQR 236–798); 43% of stays carried at least one prior admission, confirming that longitudinal
-context exists to retrieve even in a small cohort. Retrieval answered queries in 11.7 ms
+Timeline construction was fast: the memory layer processed all 140 stays in 2.9 s total,
+even with highly detailed records (median 438 events per stay, IQR 236–798). That 43% of
+stays carried at least one prior admission confirms that longitudinal context exists to
+retrieve — patient histories are rich enough to track even within a small pilot cohort. Retrieval answered queries in 11.7 ms
 median (17.9 ms p95) with full top-k coverage and returned no future information by
 construction. This figure measures the retrieval substrate alone: in the full system, each
 recommendation will additionally incur multiple LLM inference calls, so total response time
@@ -56,8 +58,10 @@ imperfect alert stream against which the gate's behavior can be observed.
 The gate produced the pilot's most instructive result, with an essential scoping caveat:
 everything the gate demonstrates here is demonstrated on a stream of alerts, not on a stream
 of validated predictions, since the baseline generating those alerts has no established
-predictive validity. As the required number of distinct
-recent signals rises from 1 to 6, the pass rate for false alerts falls from 0.90 to 0.05
+predictive validity. When the gate requires a higher number of distinct signals, both false and true alerts
+drop, but false ones are filtered out much more rapidly: as *m* rises from 1 to 6, the
+false-alert pass rate falls from 0.90 to 0.05 while the true-alert pass rate falls from 0.57
+to 0.14. At *m* = 4, the gate blocks 86% of false alerts while retaining 43% of true ones. from 1 to 6, the pass rate for false alerts falls from 0.90 to 0.05
 while the pass rate for true alerts falls more slowly (0.57 to 0.14); at m = 4 the gate
 blocks 86% of false alerts while retaining 43% of true ones. Evidence-gating therefore
 preferentially suppresses unsupported alerts within this stream, which is the mechanism the

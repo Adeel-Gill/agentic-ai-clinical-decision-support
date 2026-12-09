@@ -58,8 +58,15 @@ build in under three seconds, timestamp-aware retrieval answers in roughly 12 ms
 returning future information, the verification gate's evidence requirement suppresses false
 alerts faster than true ones (86% versus 57% blocked at four required signals), and every
 logged audit-trail reference re-resolves against the source record. These are feasibility
-results on a 100-patient cohort, and the paper reports them with that caveat throughout.
+results on a 100-patient cohort, and the paper repeats that caveat at every turn.
 
-The remainder of the paper reviews related work (Section 2), details the framework and its
-evaluation design (Section 3), discusses implications and limitations (Section 4), and
-reports the pilot study (Section 5).
+Section 2 covers the progress agentic AI has made in healthcare — its architecture,
+clinical applications, and retrieval — and where existing systems still need improvement:
+continuously monitoring a patient's condition over time, keeping recommendations valid based
+on the patient's history, and trustworthy audit trails. Section 3 explains how the system is
+designed and implemented, how its mechanisms work, and exactly how we will evaluate whether
+the complete framework improves trustworthy longitudinal clinical decision support. Section 4
+discusses what the framework does and how it differs from other practices, how we make sure
+the AI does not harm patients or give dangerous advice, what the current pilot cannot prove
+yet, and what testing is needed before the framework moves toward clinical use. Section 5
+reports the pilot on actual, de-identified ICU data.

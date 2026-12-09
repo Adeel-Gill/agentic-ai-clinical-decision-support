@@ -144,10 +144,15 @@ class OpenAICompatibleClient(LLMClient):
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": self._payload_messages(messages, system),
-            "temperature": 0,
         }
+        # Reasoning-family models (gpt-5*, o1/o3/o4*) reject temperature pinning and
+        # use max_completion_tokens; record this in run metadata, since temperature 0
+        # is unavailable there and determinism rests on the pinned model id alone.
+        reasoning = self.model.startswith(("gpt-5", "o1", "o3", "o4"))
+        if not reasoning:
+            payload["temperature"] = 0
         if max_tokens:
-            payload["max_tokens"] = max_tokens
+            payload["max_completion_tokens" if reasoning else "max_tokens"] = max_tokens
         if tools:
             payload["tools"] = tools
         return self._normalize(self._post("chat/completions", payload))
@@ -177,9 +182,10 @@ class OpenAICompatibleClient(LLMClient):
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": self._payload_messages(messages, merged_system),
-            "temperature": 0,
             "response_format": {"type": "json_object"},
         }
+        if not self.model.startswith(("gpt-5", "o1", "o3", "o4")):
+            payload["temperature"] = 0
         response = self._normalize(self._post("chat/completions", payload))
         text = response.text.strip()
         # Tolerate ```json fences from smaller models.

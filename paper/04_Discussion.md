@@ -84,7 +84,14 @@ always be reported with sensitivity alongside false-alert suppression, as the pi
 operating curve does, so the trade-off is chosen deliberately rather than inherited from a
 default. And suppression must never be silent: in this framework blocked alerts remain
 visible and overridable in a dedicated queue rather than being discarded, so the gate
-defers, rather than replaces, clinical judgment on the alerts it declines to forward. The
+defers, rather than replaces, clinical judgment on the alerts it This floor has three direct consequences for the design. Clinical governance, rather than
+engineering, must define the evidence window and signal threshold, because they are core
+safety settings that dictate clinical risk and tolerance. Sensitivity must always be reported
+alongside false-alert suppression — as the pilot's operating curve does — so clinical teams
+can make deliberate, informed choices about safety trade-offs instead of accepting default
+software thresholds. And gated alerts are never silently discarded: they are routed to a
+dedicated review queue where clinicians can inspect and override them, so the gate defers to,
+rather than replaces, active clinical judgment. The
 full evaluation will report sensitivity at every operating point, and we regard any
 deployment decision that has not confronted this floor explicitly as unsafe.
 

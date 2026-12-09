@@ -256,7 +256,7 @@ Analyzes symptoms, laboratory findings, and clinical notes to infer potential di
 Predicts clinical deterioration such as:
 
 - mortality risk
-- ICU transfer
+- prolonged ICU stay
 - sepsis
 - readmission
 

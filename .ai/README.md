@@ -77,7 +77,7 @@ Load the matching skill file before working in that mode. Roles are in
 
 ---
 
-## Repository state as of 2026-08-13
+## Repository state as of 2026-09-10
 
 Facts an assistant must hold in mind before making any claim. Sources are the tracked files
 named; if a file changes, re-derive rather than trusting this table.
@@ -88,14 +88,14 @@ named; if a file changes, re-derive rather than trusting this table.
 | Chapter 3 | Drafted, examiner-grade | `07_Thesis/Chapter_3/Chapter_3.md` |
 | Chapter 4 | Design only — **no full evaluation has been run** | `06_Experiments/README.md` |
 | Chapter 5 | Outline with prose stubs, `*(pending)*` markers | `07_Thesis/Chapter_5/Chapter_5.md` |
-| Full MIMIC-IV evaluation | **NOT RUN.** PhysioNet credentialing outstanding | `REVIEW/TODO_Prioritized.md` H6 |
+| Full MIMIC-IV evaluation | **NOT RUN.** Access + verified data are in place (2026-09-10); cohort extraction in progress (H3) | `REVIEW/TODO_Prioritized.md` |
 | Pilot feasibility study | **RUN** on the *open demo* (100 patients / 140 stays), 2026-08-07 | `06_Experiments/results/pilot/` |
-| LLM agent loop | **Scaffold only** — `NotImplementedError` markers | `05_Source_Code/README.md` §6 |
+| LLM agent loop | Provider seam **implemented** (mock/Ollama/hosted, 2026-08-25); agents still scaffolds — no LLM clinical reasoning run | `05_Source_Code/README.md` §6 |
 | `acdss.pilot` package | Fully implemented and runnable | `05_Source_Code/README.md` §6 |
 | Clinician platform (React + FastAPI) | Implemented, **synthetic data** | `05_Source_Code/README.md` |
-| W-category paper | 100/100 SUBMIT verdict; author fields outstanding | `paper/SUBMISSION_CHECKLIST.md` |
+| W-category paper | 100/100 SUBMIT; byline final; Turnitin similarity **1%** (2026-09-07), AI-writing 22% covered by disclosure; venue pending | `paper/SUBMISSION_CHECKLIST.md` |
 | Literature | 52 IDs (P001–P052); **50 distinct papers** — P017 retired (duplicate of P016), P018 retired (empty slot); P051 SmartAlert and P052 MedHELM added 2026-08-13 | `02_Research/` |
-| `References.bib` | 75 entries, 5 still `TODO-VERIFY` | `02_Research/References.bib` |
+| `References.bib` | **77 entries, fully verified, zero TODO-VERIFY**, lockstep 77/77 with the build dict | `02_Research/References.bib` |
 
 **The single most important line in this table:** the full evaluation has not been run.
 Any sentence implying otherwise is a research-integrity violation.
@@ -118,11 +118,14 @@ but do not write around them silently.
 
 | D6 | Two **wall-clock** pilot figures disagreed with `pilot_metrics.json` (README/paper 2.9 s & 11.7/17.9 ms vs JSON 2.73 s & 9.62/15.01 ms). | **Resolved 2026-08-14 by author ruling** after an independent re-run on a fresh PhysioNet download reproduced **every deterministic figure exactly** (full gate curve, all counts/quantiles, trail 183/183) while wall-clock varied again (2.56 s, 8.18/13.8 ms). Ruling: prose stays as written; the committed JSON is the canonical artifact; timings are order-of-magnitude evidence. Variance note + three-run table appended to `06_Experiments/results/pilot/README.md`, including the `--min-evidence` invocation caveat (CLI default 2 vs `gate.py` default 3). |
 
+| D5 | Cohort labels (prolonged LOS) ≠ experiment tasks (T2 ICU transfer); T1–T4 did not map onto the four defined labels. | **Fixed 2026-09-10.** The mismatch was resolvable only one way: the cohort is anchored on ICU stays, so "ICU transfer/escalation" is unpredictable by construction. T2 redefined as **prolonged ICU stay (> 7 days)** (the cohort's fourth label, computed from `icustays`); T4 aligned to **30-day ICU readmission** with the label-only leakage rule. Updated: `Experimental_Design.md` T2/T4 rows, `Chapter_4.md` §4.2 prose + §4.5 metric table, `Proposed_Framework.md` §Risk agent. Tasks now map 1:1 onto the four cohort labels. |
+
 ### Open
+
+**None.** All recorded defects (D1–D6) are fixed as of 2026-09-10.
 
 | # | Defect | Evidence | Impact |
 |---|---|---|---|
-| D5 | Cohort labels (prolonged LOS) ≠ experiment tasks (T2 ICU transfer). | `Consistency_Report.md` §6 | T1–T4 do not map onto the four defined labels. Fold the fix into the cohort-manifest work (H3). |
 
 ---
 
