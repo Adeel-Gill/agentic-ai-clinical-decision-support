@@ -8,12 +8,13 @@
   "coordination": "orchestrated",
   "question": "does patient-specific grounding change outputs? (RQ4)",
   "shared": {
-    "model": "gpt-5-mini-2025-08-07",
-    "provider": "openai",
+    "model": "PENDING - re-pinned once the approved route is chosen",
+    "provider": "PENDING - must be PhysioNet-approved (see 01_Admin/Incident_2026-12-09_DUA.md)",
     "seed": 42,
     "split": "test (100 stays, mortality-stratified)",
     "decision_point_hours": 24.0,
     "retrieval_k": 8,
-    "guideline_top_n": 4
+    "guideline_top_n": 4,
+    "reasoning_effort": "low (if the chosen model supports it)"
   }
 }

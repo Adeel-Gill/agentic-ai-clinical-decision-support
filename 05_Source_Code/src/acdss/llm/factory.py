@@ -45,7 +45,8 @@ def build_llm_client(config: Settings | None = None) -> LLMClient:
 
         if not cfg.llm_api_key:
             raise ValueError("llm_provider='anthropic' requires llm_api_key")
-        return AnthropicClient(model=cfg.model_name, api_key=cfg.llm_api_key)
+        return AnthropicClient(model=cfg.model_name, api_key=cfg.llm_api_key,
+                               reasoning_effort=cfg.reasoning_effort)
 
     if provider in _OPENAI_COMPATIBLE:
         from acdss.llm.openai_compatible import BASE_URLS, OpenAICompatibleClient

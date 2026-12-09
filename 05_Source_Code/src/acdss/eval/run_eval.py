@@ -39,9 +39,24 @@ from acdss.rag.pipeline import RagPipeline
 PRICE_IN, PRICE_OUT = 0.25, 2.00  # gpt-5-mini USD per 1M tokens
 DEFAULT_ARMS = ["B3", "B2", "A2", "B1", "B0"]
 
+# Providers allowed to receive credentialed MIMIC-IV data. PhysioNet's policy
+# (physionet.org/news/post/gpt-responsible-use) prohibits sending it through
+# APIs such as OpenAI's own; it names Azure OpenAI (with human-review opt-out),
+# Amazon Bedrock, Gemini via Vertex AI and Anthropic Claude as acceptable.
+# Local inference shares nothing. Free hosted tiers (groq/github) are excluded.
+CREDENTIALED_OK = {"mock", "ollama", "local", "anthropic"}
+
+
+def check_provider(provider: str) -> None:
+    if provider not in CREDENTIALED_OK:
+        raise SystemExit(
+            f"REFUSING: llm_provider={provider!r} may not receive credentialed MIMIC-IV data "
+            f"under the PhysioNet DUA. Allowed: {sorted(CREDENTIALED_OK)}.")
+
 
 class Runner:
     def __init__(self, args: argparse.Namespace) -> None:
+        check_provider(settings.llm_provider)
         self.args = args
         self.out = Path(args.out)
         self.out.mkdir(parents=True, exist_ok=True)
@@ -68,6 +83,7 @@ class Runner:
         tl = self.timelines[stay_id]
         at = tl.intime + pd.Timedelta(hours=self.args.hours)
         patient, history = record_from_timeline(tl, at)
+        patient.patient_id = "case"  # never send MIMIC identifiers to a model
         ctx = ClinicalContext(patient=patient, history_summary=history)
         llm = build_llm_client(settings)
         t0 = time.perf_counter()

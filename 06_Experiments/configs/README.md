@@ -28,6 +28,9 @@ Honesty notes (R2):
   comparison. A4 (flat coordinator) differs from B3 only for stays the B3 coordinator
   short-circuits as stable; only those stays are re-run under A4, the rest reuse B3's
   outputs. Both derivations are recorded in each run's `run_meta.json`.
+- **Provider and model are pending** (2026-12-09): the first launch used the OpenAI API, which
+  the PhysioNet DUA prohibits for credentialed data; the run was stopped and its outputs
+  quarantined (`01_Admin/Incident_2026-12-09_DUA.md`). The re-run uses an approved route.
 - Every arm runs at the same pinned settings (`model`, `reasoning_effort=low`,
   decision point 24 h after ICU admission, 100-stay test split); per-case outputs live
   outside the repo (R8), aggregates in `../results/main/`.

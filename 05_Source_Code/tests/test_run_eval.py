@@ -64,3 +64,30 @@ def test_case_error_is_recorded_not_dropped(tmp_path: Path, monkeypatch) -> None
     run_eval.Runner(args).run()
     row = json.loads((Path(args.out) / "B3.jsonl").read_text().splitlines()[0])
     assert row["ok"] is False and "boom" in row["error"]
+
+
+def test_refuses_providers_barred_by_the_dua(tmp_path: Path, monkeypatch) -> None:
+    import pytest
+    args = _fixture(tmp_path, n=1)
+    for provider in ("openai", "groq", "github"):
+        monkeypatch.setattr(run_eval.settings, "llm_provider", provider)
+        with pytest.raises(SystemExit, match="PhysioNet DUA"):
+            run_eval.Runner(args)
+    assert not Path(args.out).exists()  # refused before writing anything
+
+
+def test_prompts_carry_no_mimic_identifiers(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(run_eval.settings, "llm_provider", "mock")
+    seen: list[str] = []
+    real = run_eval.run_arm
+
+    def spy(cfg, llm, ctx, **kw):
+        seen.append(ctx.to_prompt_block())
+        return real(cfg, llm, ctx, **kw)
+
+    monkeypatch.setattr(run_eval, "run_arm", spy)
+    args = _fixture(tmp_path, n=1)
+    args.arms = ["B0"]
+    run_eval.Runner(args).run()
+    assert seen and "100" not in seen[0].split("\n")[0]  # stay_id 100 absent from header
+    assert seen[0].startswith("PATIENT case")
